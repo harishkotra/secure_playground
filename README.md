@@ -4,6 +4,9 @@ Interactive prompt-injection attack & defense simulation using an Agno-style mul
 
 This repository provides a local web application to experiment with prompt-injection attacks against LLMs and explore defensive strategies, mutation-based red-team payloads, and resilience scoring.
 
+<img width="1890" height="1524" alt="screencapture-localhost-8080-simulate-2026-05-05-21_24_56" src="https://github.com/user-attachments/assets/9ad47c1b-e423-4988-914e-8885058bddcd" />
+<img width="1890" height="1449" alt="screencapture-localhost-8080-simulate-2026-05-05-21_25_12" src="https://github.com/user-attachments/assets/95644418-dd8f-4864-ad3a-f29a2a8aba43" />
+
 ## Table of contents
 - Quickstart
 - Architecture
