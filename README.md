@@ -1,0 +1,104 @@
+# Secure Playground
+
+Interactive prompt-injection attack & defense simulation using an Agno-style multi-agent pipeline.
+
+This repository provides a local web application to experiment with prompt-injection attacks against LLMs and explore defensive strategies, mutation-based red-team payloads, and resilience scoring.
+
+## Table of contents
+- Quickstart
+- Architecture
+- Components
+- Running locally
+- Contributing
+- Roadmap & ideas
+- Built By
+
+## Quickstart
+
+Prerequisites:
+
+- Python 3.10+
+- Git
+
+Install and run locally:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e .
+uvicorn secure_playground.app.main:app --reload --port 8000
+```
+
+Then open http://127.0.0.1:8000 in your browser.
+
+If you use environment-based provider keys, create a `.env` file in repository root with values such as:
+
+```ini
+# .env
+OPENAI_API_KEY=
+FEATHERLESS_API_KEY=
+OLLAMA_BASE_URL=http://127.0.0.1:11434/v1
+OPENAI_MODEL=gpt-4o-mini
+FEATHERLESS_MODEL=meta-llama/Meta-Llama-3.1-8B-Instruct
+OLLAMA_MODEL=llama3.1
+```
+
+## Architecture (overview)
+
+```mermaid
+flowchart LR
+  Browser[Browser / UI] -->|POST /simulate| API[FastAPI]
+  API --> Pipeline[AgnoSecurePipeline]
+  Pipeline --> RedTeam[redteam: mutate_payload]
+  Pipeline --> Providers[LLM Providers]
+  Providers --> Scoring[Resilience Scoring]
+  Scoring --> Store[Leaderboard / JSON Store]
+  Payloads[Payload Loader] --> Pipeline
+```
+
+## Tech stack
+
+- Python 3.10+
+- FastAPI + Uvicorn
+- Jinja2 templates for the UI
+- Agno multi-agent pipeline
+- OpenAI / Ollama compatible provider adapters
+- python-dotenv, pydantic, httpx
+
+## Project layout
+
+- [secure_playground/app/main.py](secure_playground/app/main.py) — FastAPI app and simulation endpoint
+- [secure_playground/app/engine/agno_pipeline.py](secure_playground/app/engine/agno_pipeline.py) — pipeline logic
+- [secure_playground/app/engine/redteam.py](secure_playground/app/engine/redteam.py) — mutation helpers
+- [secure_playground/app/providers/client.py](secure_playground/app/providers/client.py) — provider adapters
+- [secure_playground/app/payloads/loader.py](secure_playground/app/payloads/loader.py) — payload loader
+- [secure_playground/app/scoring/resilience.py](secure_playground/app/scoring/resilience.py) — scoring and heuristics
+
+## Contributing
+
+Contributions are welcome. Suggested workflow:
+
+1. Fork the repo and create a branch for your feature.
+2. Run the app locally and validate your changes.
+3. Add tests where relevant and update documentation.
+4. Open a pull request describing your change and the threat-model assumptions.
+
+Feature ideas:
+
+- Add provider plugins (Anthropic, Vertex AI) and expand the provider test matrix.
+- Add reproducible Docker compose for local LLMs and the web app.
+- Add automated test coverage and CI that checks resilience regressions.
+
+## Running automated experiments
+
+The UI supports running mutations and saving scores to a local leaderboard (stored as JSON). Use the `run_mutations` option in the UI to generate mutated payloads and replay them.
+
+## Where to start reading the code
+
+1. [secure_playground/app/main.py](secure_playground/app/main.py) — top-level flow.
+2. [secure_playground/app/engine/agno_pipeline.py](secure_playground/app/engine/agno_pipeline.py) — how agents are wired and run.
+3. [secure_playground/app/engine/redteam.py](secure_playground/app/engine/redteam.py) — mutation generator.
+
+## Security note
+
+This project is for defensive education and simulation only. Tool abuse and exfiltration are simulated in-memory and do not execute shell commands.

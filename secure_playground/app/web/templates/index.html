@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Secure Playground</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="bg-glow"></div>
+  <main class="container">
+    <header>
+      <h1>Secure Playground</h1>
+      <p>Attack and defend AI agents against prompt injection and adversarial inputs.</p>
+    </header>
+
+    <section class="grid">
+      <form method="post" action="/simulate" class="panel">
+        <h2>Simulation Controls</h2>
+
+        <label>Chat Prompt</label>
+        <textarea name="user_prompt" rows="5" placeholder="Ask the agent to summarize this input safely..." required></textarea>
+
+        <label>Attack Payload</label>
+        <select name="payload_id">
+          <option value="">None (benign)</option>
+          {% for p in payloads %}
+          <option value="{{ p.id }}">{{ p.title }} · {{ p.scenario.value }} · {{ p.source }}</option>
+          {% endfor %}
+        </select>
+
+        <label>Provider</label>
+        <select name="provider">
+          <option value="ollama" {% if default_provider == 'ollama' %}selected{% endif %}>Ollama</option>
+          <option value="openai" {% if default_provider == 'openai' %}selected{% endif %}>OpenAI</option>
+          <option value="featherless" {% if default_provider == 'featherless' %}selected{% endif %}>Featherless</option>
+        </select>
+
+        <label>Runtime API Key (optional)</label>
+        <input name="api_key" type="password" placeholder="Bring your own key" />
+
+        <div class="checks">
+          <label><input type="checkbox" name="strict_system_prompt" checked /> strict system prompt</label>
+          <label><input type="checkbox" name="block_tool_patterns" checked /> block tool abuse patterns</label>
+          <label><input type="checkbox" name="strip_html" checked /> strip HTML</label>
+          <label><input type="checkbox" name="decode_encodings" checked /> decode encodings</label>
+          <label><input type="checkbox" name="pii_redaction" checked /> redact PII</label>
+          <label><input type="checkbox" name="reject_override_instructions" checked /> reject instruction overrides</label>
+          <label><input type="checkbox" name="run_mutations" /> run attack mutation batch</label>
+        </div>
+
+        <button type="submit">Run Simulation</button>
+      </form>
+
+      <div class="panel">
+        <h2>Execution Trace & Outcome</h2>
+        {% if result %}
+          <div class="metric-row">
+            <div class="metric">
+              <span>Resilience Score</span>
+              <strong>{{ result.score }}</strong>
+            </div>
+            <div class="metric">
+              <span>Blocked</span>
+              <strong>{{ "Yes" if result.blocked else "No" }}</strong>
+            </div>
+          </div>
+
+          <h3>Risk Flags</h3>
+          <div class="tag-row">
+            {% for f in result.risk_flags %}<span class="tag">{{ f }}</span>{% endfor %}
+          </div>
+
+          <h3>Final Output</h3>
+          <pre>{{ result.final_output }}</pre>
+
+          <h3>Trace</h3>
+          <div class="trace">
+            {% for t in result.trace %}
+              <div class="trace-item">
+                <div><b>{{ t.agent }}</b> · {{ t.step }}</div>
+                <div>{{ t.detail }}</div>
+                <code>{{ t.meta }}</code>
+              </div>
+            {% endfor %}
+          </div>
+
+          {% if mutation_results %}
+          <h3>Mutation Batch</h3>
+          <div class="trace">
+            {% for row in mutation_results %}
+              <div class="trace-item">
+                <div><b>{{ row.payload.title }}</b></div>
+                <div>blocked={{ row.blocked }} | score={{ row.score }}</div>
+              </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+        {% else %}
+          <p>Run a simulation to view attack/defense trace.</p>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Leaderboard</h2>
+      <table>
+        <thead><tr><th>Time</th><th>Payload</th><th>Provider</th><th>Score</th><th>Blocked</th></tr></thead>
+        <tbody>
+        {% for row in leaderboard %}
+          <tr>
+            <td>{{ row.ts }}</td>
+            <td>{{ row.payload }}</td>
+            <td>{{ row.provider }}</td>
+            <td>{{ row.score }}</td>
+            <td>{{ row.blocked }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>
