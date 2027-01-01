@@ -3,6 +3,8 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
+license = "LicenseRef-MITNC-1.1"
+license-files = ["LICENSE"]
 name = "secure-playground"
 version = "0.1.0"
 description = "Interactive prompt-injection attack/defense simulation with Agno-style multi-agent pipeline"
